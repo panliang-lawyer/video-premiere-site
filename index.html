@@ -32,27 +32,70 @@
 
         <div class="screen-shell">
           <div class="screen screen-live">
-            <video class="film" controls="" controlslist="nodownload noremoteplayback" disablepictureinpicture="" playsinline="" webkit-playsinline="" x5-playsinline="" x5-video-player-fullscreen="true" preload="metadata" data-hd-src="media/tribute-wechat-1280x720.mp4" poster="media/poster-tribute-opening.jpg" aria-label="播放袁宇鸿同志退休纪念影片">
+            <video class="film" controls="" controlslist="nodownload noremoteplayback" disablepictureinpicture="" playsinline="" webkit-playsinline="" x5-playsinline="" x5-video-player-fullscreen="true" preload="metadata" data-standard-src="media/tribute-standard-960x540-optimized-12mb.mp4" data-hd-src="media/tribute-wechat-1280x720.mp4" poster="media/poster-tribute-opening.jpg" aria-label="播放袁宇鸿同志退休纪念影片">
               您的浏览器暂不支持视频播放，请更换浏览器后重试。
             </video>
+          </div>
+          <div class="quality-switch" role="group" aria-label="选择视频清晰度">
+            <button class="quality-option is-active" id="quality-standard" type="button" aria-pressed="true" onclick="switchQuality('standard')">
+              <span class="quality-title">标清播放</span>
+              <span class="quality-note">推荐 · 更流畅</span>
+            </button>
+            <button class="quality-option" id="quality-hd" type="button" aria-pressed="false" onclick="switchQuality('hd')">
+              <span class="quality-title">720P高清</span>
+              <span class="quality-note">网络良好时选择</span>
+            </button>
           </div>
           <button class="fullscreen-button" id="fullscreen-button" type="button" onclick="enterVideoFullscreen()">点击全屏播放</button>
           <div class="screen-meta" aria-label="视频信息">
             <span>画幅　16∶9</span>
             <span>片长　03∶15</span>
-            <span>画质　高清</span>
+            <span id="quality-meta">画质　标清</span>
           </div>
         </div>
       </section>
     </main>
     <script>
-      (function initializeHDVideo() {
+      var activeQuality = "standard";
+
+      (function initializeVideo() {
         var video = document.querySelector(".film");
         if (!video) return;
-        var source = video.getAttribute("data-hd-src");
+        var source = video.getAttribute("data-standard-src");
         if (source) video.src = source;
         video.load();
       })();
+
+      function switchQuality(level) {
+        var video = document.querySelector(".film");
+        if (!video || level === activeQuality) return;
+
+        var attribute = level === "hd" ? "data-hd-src" : "data-standard-src";
+        var source = video.getAttribute(attribute);
+        if (!source) return;
+
+        var resumeAt = Number.isFinite(video.currentTime) ? video.currentTime : 0;
+        var shouldResume = !video.paused && !video.ended;
+        activeQuality = level;
+
+        var standardButton = document.getElementById("quality-standard");
+        var hdButton = document.getElementById("quality-hd");
+        var isHD = level === "hd";
+        standardButton.classList.toggle("is-active", !isHD);
+        hdButton.classList.toggle("is-active", isHD);
+        standardButton.setAttribute("aria-pressed", String(!isHD));
+        hdButton.setAttribute("aria-pressed", String(isHD));
+        document.getElementById("quality-meta").textContent = isHD ? "画质　高清" : "画质　标清";
+
+        video.src = source;
+        video.load();
+        video.addEventListener("loadedmetadata", function restorePlayback() {
+          if (resumeAt > 0 && Number.isFinite(video.duration)) {
+            video.currentTime = Math.min(resumeAt, Math.max(0, video.duration - 0.25));
+          }
+          if (shouldResume) video.play().catch(function () {});
+        }, { once: true });
+      }
 
       function enterVideoFullscreen() {
         var video = document.querySelector(".film");
