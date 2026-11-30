@@ -217,6 +217,72 @@ h1::before {
   white-space: nowrap;
 }
 
+.quality-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 14px;
+  padding: 5px;
+  border: 1px solid rgba(233, 199, 120, 0.24);
+  border-radius: 8px;
+  background: rgba(2, 7, 11, 0.58);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.025);
+}
+
+.quality-option {
+  min-width: 0;
+  min-height: 52px;
+  padding: 7px 10px 8px;
+  border: 1px solid rgba(233, 199, 120, 0.48);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--mist);
+  font-family: var(--body);
+  text-align: center;
+  cursor: pointer;
+  transition: background 180ms ease, border-color 180ms ease, color 180ms ease, transform 120ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.quality-option.is-active {
+  border-color: var(--gold);
+  background: linear-gradient(135deg, #f0d693 0%, var(--gold) 100%);
+  color: #101820;
+  box-shadow: 0 8px 24px rgba(233, 199, 120, 0.15);
+}
+
+.quality-option:active {
+  transform: translateY(1px);
+}
+
+.quality-option:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.quality-title,
+.quality-note {
+  display: block;
+  white-space: nowrap;
+}
+
+.quality-title {
+  font-size: 0.88rem;
+  font-weight: 650;
+  letter-spacing: 0.035em;
+}
+
+.quality-note {
+  margin-top: 3px;
+  color: var(--cloud);
+  font-size: 0.63rem;
+  letter-spacing: 0.04em;
+}
+
+.quality-option.is-active .quality-note {
+  color: rgba(16, 24, 32, 0.68);
+}
+
 .fullscreen-button {
   display: none;
   width: 100%;
@@ -322,6 +388,23 @@ a:focus-visible {
   .screen-meta {
     gap: 10px 16px;
     font-size: 0.63rem;
+  }
+
+  .quality-switch {
+    margin-top: 12px;
+  }
+
+  .quality-option {
+    min-height: 50px;
+    padding-inline: 6px;
+  }
+
+  .quality-title {
+    font-size: 0.84rem;
+  }
+
+  .quality-note {
+    font-size: 0.6rem;
   }
 
 }
